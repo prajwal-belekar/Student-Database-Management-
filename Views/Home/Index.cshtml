@@ -1,0 +1,136 @@
+@model StudentWebDMS.Models.StudentStats
+@{ ViewData["Title"] = "Dashboard"; }
+
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Dashboard</h1>
+        <p class="page-subtitle">Welcome back — here's your student overview</p>
+    </div>
+    <a asp-controller="Students" asp-action="Create" class="btn btn-primary">
+        <i class="fa-solid fa-plus"></i> New Student
+    </a>
+</div>
+
+<div class="stats-grid">
+    <div class="stat-card stat-blue">
+        <div class="stat-icon"><i class="fa-solid fa-users"></i></div>
+        <div class="stat-body">
+            <div class="stat-value">@Model.TotalStudents</div>
+            <div class="stat-label">Total Students</div>
+        </div>
+    </div>
+    <div class="stat-card stat-green">
+        <div class="stat-icon"><i class="fa-solid fa-star"></i></div>
+        <div class="stat-body">
+            <div class="stat-value">@Model.AverageGPA.ToString("F2")</div>
+            <div class="stat-label">Average GPA</div>
+        </div>
+    </div>
+    <div class="stat-card stat-amber">
+        <div class="stat-icon"><i class="fa-solid fa-trophy"></i></div>
+        <div class="stat-body">
+            <div class="stat-value">@Model.HighestGPA.ToString("F2")</div>
+            <div class="stat-label">Highest GPA</div>
+        </div>
+    </div>
+    <div class="stat-card stat-purple">
+        <div class="stat-icon"><i class="fa-solid fa-book-open"></i></div>
+        <div class="stat-body">
+            <div class="stat-value">@Model.ByCourse.Count</div>
+            <div class="stat-label">Courses Offered</div>
+        </div>
+    </div>
+</div>
+
+<div class="dashboard-grid">
+    <!-- Top Students -->
+    <div class="card">
+        <div class="card-header">
+            <h2 class="card-title"><i class="fa-solid fa-medal"></i> Top 5 Students</h2>
+            <a asp-controller="Students" asp-action="Index" asp-route-sort="gpa" class="card-link">View All</a>
+        </div>
+        <div class="card-body">
+            @if (Model.TopStudents.Count == 0)
+            {
+                <div class="empty-state"><i class="fa-solid fa-user-slash"></i><p>No students yet</p></div>
+            }
+            else
+            {
+                <table class="table">
+                    <thead><tr><th>#</th><th>Name</th><th>Course</th><th>GPA</th></tr></thead>
+                    <tbody>
+                        @for (int i = 0; i < Model.TopStudents.Count; i++)
+                        {
+                            var s = Model.TopStudents[i];
+                            <tr>
+                                <td><span class="rank rank-@(i+1)">@(i+1)</span></td>
+                                <td><a asp-controller="Students" asp-action="Details" asp-route-id="@s.Id">@s.Name</a></td>
+                                <td><span class="badge">@s.Course</span></td>
+                                <td><span class="gpa-badge @s.GPAClass">@s.GPA.ToString("F2")</span></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+        </div>
+    </div>
+
+    <!-- Chart -->
+    <div class="card">
+        <div class="card-header">
+            <h2 class="card-title"><i class="fa-solid fa-chart-donut"></i> Students by Course</h2>
+        </div>
+        <div class="card-body chart-container">
+            @if (Model.ByCourse.Count == 0)
+            {
+                <div class="empty-state"><i class="fa-solid fa-chart-pie"></i><p>No data available</p></div>
+            }
+            else
+            {
+                <canvas id="courseChart"></canvas>
+            }
+        </div>
+    </div>
+
+    <!-- Year Distribution -->
+    <div class="card">
+        <div class="card-header">
+            <h2 class="card-title"><i class="fa-solid fa-layer-group"></i> Year Distribution</h2>
+        </div>
+        <div class="card-body chart-container">
+            @if (Model.ByYear.Count == 0)
+            {
+                <div class="empty-state"><i class="fa-solid fa-chart-bar"></i><p>No data available</p></div>
+            }
+            else
+            {
+                <canvas id="yearChart"></canvas>
+            }
+        </div>
+    </div>
+
+    <!-- Gender Breakdown -->
+    <div class="card">
+        <div class="card-header">
+            <h2 class="card-title"><i class="fa-solid fa-venus-mars"></i> Gender Breakdown</h2>
+        </div>
+        <div class="card-body">
+            @foreach (var kv in Model.ByGender)
+            {
+                int pct = Model.TotalStudents > 0 ? (int)((double)kv.Value / Model.TotalStudents * 100) : 0;
+                <div class="progress-row">
+                    <div class="progress-label"><span>@kv.Key</span><span>@kv.Value (@pct%)</span></div>
+                    <div class="progress-bar"><div class="progress-fill" style="width:@pct%"></div></div>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+const courses = @Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(Model.ByCourse));
+const years   = @Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(Model.ByYear));
+initDashboardCharts(courses, years);
+</script>
+}

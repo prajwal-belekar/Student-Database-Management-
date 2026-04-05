@@ -1,0 +1,39 @@
+[
+  {
+    "Id": "STU1002",
+    "Name": "Aryan Ptil",
+    "Age": 40,
+    "Gender": "Male",
+    "Email": "o@gmail.com",
+    "Phone": "1234567890",
+    "Course": "IT",
+    "Year": 1,
+    "GPA": 8.95,
+    "Address": "Delhi",
+    "EnrollmentDate": "2026-03-18T11:56:21.2326727+05:30",
+    "Subjects": [
+      "Biology"
+    ],
+    "GPAClass": "excellent",
+    "GPALabel": "Excellent"
+  },
+  {
+    "Id": "STU1003",
+    "Name": "Prajwal",
+    "Age": 21,
+    "Gender": "Male",
+    "Email": "w@gmail.com",
+    "Phone": "526389473",
+    "Course": "computer science ",
+    "Year": 3,
+    "GPA": 8.0,
+    "Address": "naa",
+    "EnrollmentDate": "2026-04-01T04:07:43.2800821+05:30",
+    "Subjects": [
+      "Maths",
+      "biology"
+    ],
+    "GPAClass": "excellent",
+    "GPALabel": "Excellent"
+  }
+]

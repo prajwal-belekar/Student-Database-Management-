@@ -1,0 +1,65 @@
+@model StudentWebDMS.Models.Student
+@{ ViewData["Title"] = Model.Name; }
+
+<div class="page-header">
+    <div>
+        <h1 class="page-title">@Model.Name</h1>
+        <p class="page-subtitle">Student ID: @Model.Id &nbsp;·&nbsp; Enrolled @Model.EnrollmentDate.ToString("MMMM dd, yyyy")</p>
+    </div>
+    <div class="header-actions">
+        <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary"><i class="fa-solid fa-pen"></i> Edit</a>
+        <form asp-action="Delete" asp-route-id="@Model.Id" method="post" style="display:inline;"
+              onsubmit="return confirm('Delete @Model.Name (@Model.Id)? This cannot be undone.');">
+            @Html.AntiForgeryToken()
+            <button type="submit" class="btn btn-danger"><i class="fa-solid fa-trash"></i> Delete</button>
+        </form>
+        <a asp-action="Index" class="btn btn-ghost"><i class="fa-solid fa-arrow-left"></i> Back</a>
+    </div>
+</div>
+
+<div class="detail-grid">
+    <div class="card">
+        <div class="card-header"><h2 class="card-title"><i class="fa-solid fa-user"></i> Personal Info</h2></div>
+        <div class="card-body">
+            <dl class="detail-list">
+                <dt>Full Name</dt><dd>@Model.Name</dd>
+                <dt>Age</dt><dd>@Model.Age years old</dd>
+                <dt>Gender</dt><dd>@Model.Gender</dd>
+                <dt>Email</dt><dd><a href="mailto:@Model.Email">@Model.Email</a></dd>
+                <dt>Phone</dt><dd>@(string.IsNullOrEmpty(Model.Phone) ? "—" : Model.Phone)</dd>
+                <dt>Address</dt><dd>@(string.IsNullOrEmpty(Model.Address) ? "—" : Model.Address)</dd>
+            </dl>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header"><h2 class="card-title"><i class="fa-solid fa-graduation-cap"></i> Academic Info</h2></div>
+        <div class="card-body">
+            <dl class="detail-list">
+                <dt>Course</dt><dd><span class="badge">@Model.Course</span></dd>
+                <dt>Year Level</dt><dd>Year @Model.Year</dd>
+                <dt>GPA</dt>
+                <dd>
+                    <span class="gpa-badge large @Model.GPAClass">@Model.GPA.ToString("F2")</span>
+                    <span class="gpa-label">@Model.GPALabel</span>
+                </dd>
+                <dt>Enrolled</dt><dd>@Model.EnrollmentDate.ToString("MMMM dd, yyyy")</dd>
+            </dl>
+        </div>
+    </div>
+
+    @if (Model.Subjects.Any())
+    {
+        <div class="card full-width-card">
+            <div class="card-header"><h2 class="card-title"><i class="fa-solid fa-list-check"></i> Subjects</h2></div>
+            <div class="card-body">
+                <div class="subject-tags">
+                    @foreach (var sub in Model.Subjects)
+                    {
+                        <span class="subject-tag">@sub</span>
+                    }
+                </div>
+            </div>
+        </div>
+    }
+</div>

@@ -1,0 +1,117 @@
+@model List<StudentWebDMS.Models.Student>
+@{ ViewData["Title"] = "Students"; }
+
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Students</h1>
+        <p class="page-subtitle">@Model.Count record(s) found</p>
+    </div>
+    <div class="header-actions">
+        <a asp-controller="Students" asp-action="ExportCsv" class="btn btn-outline">
+            <i class="fa-solid fa-download"></i> Export CSV
+        </a>
+        <a asp-controller="Students" asp-action="Create" class="btn btn-primary">
+            <i class="fa-solid fa-plus"></i> Add Student
+        </a>
+    </div>
+</div>
+
+<!-- Search & Filter -->
+<form asp-action="Index" method="get" class="filter-bar">
+    <div class="search-box">
+        <i class="fa-solid fa-search"></i>
+        <input type="text" name="q" value="@ViewBag.Query" placeholder="Search by name, ID, or email..." />
+    </div>
+    <select name="course">
+        <option value="">All Courses</option>
+        @foreach (var c in (List<string>)ViewBag.Courses)
+        {
+            <option value="@c" selected="@(ViewBag.Course == c)">@c</option>
+        }
+    </select>
+    <select name="year">
+        <option value="">All Years</option>
+        @for (int i = 1; i <= 6; i++)
+        {
+            <option value="@i" selected="@(ViewBag.Year?.ToString() == i.ToString())">Year @i</option>
+        }
+    </select>
+    <input type="number" name="minGpa" value="@ViewBag.MinGpa" placeholder="Min GPA" step="0.1" min="0" max="10" />
+    <input type="number" name="maxGpa" value="@ViewBag.MaxGpa" placeholder="Max GPA" step="0.1" min="0" max="10" />
+    <select name="sort">
+        <option value="">Sort: Default</option>
+        <option value="name"   selected="@(ViewBag.Sort == "name")">Name A-Z</option>
+        <option value="gpa"    selected="@(ViewBag.Sort == "gpa")">GPA High-Low</option>
+        <option value="course" selected="@(ViewBag.Sort == "course")">Course</option>
+        <option value="year"   selected="@(ViewBag.Sort == "year")">Year Level</option>
+        <option value="newest" selected="@(ViewBag.Sort == "newest")">Newest First</option>
+    </select>
+    <button type="submit" class="btn btn-primary"><i class="fa-solid fa-filter"></i> Filter</button>
+    <a asp-action="Index" class="btn btn-ghost"><i class="fa-solid fa-rotate-left"></i></a>
+</form>
+
+<!-- Table -->
+<div class="card">
+    <div class="card-body p-0">
+        @if (!Model.Any())
+        {
+            <div class="empty-state large">
+                <i class="fa-solid fa-user-slash"></i>
+                <p>No students match your filters.</p>
+                <a asp-action="Create" class="btn btn-primary">Add First Student</a>
+            </div>
+        }
+        else
+        {
+            <div class="table-scroll">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Name</th>
+                        <th>Actions</th>
+                        <th>Age</th>
+                        <th>Course</th>
+                        <th>Year</th>
+                        <th>GPA</th>
+                        <th>Email</th>
+                        <th>Enrolled</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var s in Model)
+                    {
+                        <tr id="row-@s.Id">
+                            <td><span class="student-id">@s.Id</span></td>
+                            <td><strong>@s.Name</strong></td>
+                            <td>
+                                <div class="action-btns">
+                                    <a asp-action="Details" asp-route-id="@s.Id" class="btn btn-ghost" title="View">
+                                        <i class="fa-solid fa-eye"></i> View
+                                    </a>
+                                    <a asp-action="Edit" asp-route-id="@s.Id" class="btn btn-outline" title="Edit">
+                                        <i class="fa-solid fa-pen"></i> Edit
+                                    </a>
+                                    <form asp-action="Delete" asp-route-id="@s.Id" method="post" style="display:inline;"
+                                          onsubmit="return confirm('Delete @s.Name (@s.Id)? This cannot be undone.');">
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit" class="btn btn-danger" title="Delete">
+                                            <i class="fa-solid fa-trash"></i> Delete
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                            <td>@s.Age</td>
+                            <td><span class="badge">@s.Course</span></td>
+                            <td>Year @s.Year</td>
+                            <td><span class="gpa-badge @s.GPAClass">@s.GPA.ToString("F2")</span></td>
+                            <td class="text-muted">@s.Email</td>
+                            <td class="text-muted">@s.EnrollmentDate.ToString("MMM dd, yyyy")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+            </div>
+        }
+    </div>
+</div>

@@ -1,0 +1,85 @@
+@model StudentWebDMS.Models.Student
+@{ ViewData["Title"] = "Edit Student"; }
+
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Edit Student</h1>
+        <p class="page-subtitle">Editing: <strong>@Model.Name</strong> (@Model.Id)</p>
+    </div>
+    <a asp-action="Index" class="btn btn-ghost"><i class="fa-solid fa-arrow-left"></i> Back</a>
+</div>
+
+<div class="form-card">
+    <form asp-action="Edit" method="post">
+        @Html.AntiForgeryToken()
+        <input asp-for="Id" type="hidden" />
+
+        <div class="form-section">
+            <h3 class="section-title"><i class="fa-solid fa-user"></i> Personal Information</h3>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label>Full Name *</label>
+                    <input asp-for="Name" />
+                    <span asp-validation-for="Name" class="field-error"></span>
+                </div>
+                <div class="form-group">
+                    <label>Age *</label>
+                    <input asp-for="Age" type="number" min="15" max="100" />
+                    <span asp-validation-for="Age" class="field-error"></span>
+                </div>
+                <div class="form-group">
+                    <label>Gender</label>
+                    <select asp-for="Gender">
+                        <option value="Male">Male</option>
+                        <option value="Female">Female</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Email</label>
+                    <input asp-for="Email" type="email" />
+                    <span asp-validation-for="Email" class="field-error"></span>
+                </div>
+                <div class="form-group">
+                    <label>Phone</label>
+                    <input asp-for="Phone" />
+                </div>
+                <div class="form-group full-width">
+                    <label>Address</label>
+                    <input asp-for="Address" />
+                </div>
+            </div>
+        </div>
+
+        <div class="form-section">
+            <h3 class="section-title"><i class="fa-solid fa-book-open"></i> Academic Information</h3>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label>Course / Program *</label>
+                    <input asp-for="Course" />
+                    <span asp-validation-for="Course" class="field-error"></span>
+                </div>
+                <div class="form-group">
+                    <label>Year Level *</label>
+                    <select asp-for="Year">
+                        @for (int i = 1; i <= 6; i++) { <option value="@i">Year @i</option> }
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>GPA (0.0 – 10.0) *</label>
+                    <input asp-for="GPA" type="number" step="0.01" min="0" max="10" />
+                    <span asp-validation-for="GPA" class="field-error"></span>
+                </div>
+                <div class="form-group full-width">
+                    <label>Subjects <span class="hint">(comma-separated)</span></label>
+                    <input name="subjectsRaw" value="@ViewBag.SubjectsRaw" placeholder="e.g. Mathematics, Physics" />
+                </div>
+            </div>
+        </div>
+
+        <div class="form-actions">
+            <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-ghost">Cancel</a>
+            <button type="submit" class="btn btn-primary"><i class="fa-solid fa-save"></i> Update Student</button>
+        </div>
+    </form>
+</div>
