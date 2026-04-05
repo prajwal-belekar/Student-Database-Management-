@@ -69,3 +69,4 @@ StudentWebDMS/
 ## Data File
 All student records are saved in **`Data/students.json`** automatically.
 The file is human-readable and can be backed up or moved freely.
+# Student-Database-Management-
